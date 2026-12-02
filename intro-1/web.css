@@ -1,0 +1,17 @@
+.model-title {
+    font-family: Montserrat;
+    font-size: 50px;
+    
+    font-weight: bold;
+   color: black;
+   text-align: center;
+   margin-top: 20px;
+   margin-bottom: 20px;}
+
+   .order-title {
+   font-family:Montserrat;
+   font-size: 20px;
+   color: #333;
+   text-align: center;
+   margin-top: 20px;
+   margin-bottom: 20px;}

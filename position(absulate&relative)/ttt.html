@@ -1,0 +1,498 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Picker Prototype</title>
+ 
+<style>
+  /* ============================================
+     DESIGN TOKENS
+     Change values here to re-theme the whole page.
+     ============================================ */
+  :root {
+    /* Colors */
+    --color-bg: #FAF8F4;          /* page background, warm off-white */
+    --color-surface: #FFFFFF;      /* card / sidebar background */
+    --color-ink: #23241F;          /* main text */
+    --color-ink-soft: #6B6B62;     /* secondary text */
+    --color-border: #E4E0D6;       /* hairline borders */
+    --color-accent: #3F5D46;       /* muted forest green — selection / active state */
+    --color-accent-soft: #E6ECE5;  /* light accent background */
+    --color-danger: #A5433A;       /* clear / remove actions */
+ 
+    /* Type */
+    --font-heading: Georgia, 'Times New Roman', serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+ 
+    /* Spacing scale (multiples of 4px) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+ 
+    --radius: 4px;
+  }
+ 
+  * { box-sizing: border-box; }
+ 
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.4;
+  }
+ 
+  /* ============================================
+     HEADER
+     ============================================ */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+ 
+  header h1 {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+ 
+  header input[type="search"] {
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    width: 220px;
+    background: var(--color-bg);
+  }
+ 
+  /* ============================================
+     LAYOUT — sidebar + grid, side by side.
+     Flexbox: sidebar has a fixed width, the product
+     area takes the rest of the space with flex: 1.
+     ============================================ */
+  .layout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-6);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-6);
+  }
+ 
+  /* ---------- Sidebar filters ---------- */
+  .filters {
+    width: 220px;
+    flex-shrink: 0; /* don't let the sidebar shrink when space is tight */
+  }
+ 
+  .filter-group {
+    margin-bottom: var(--space-6);
+  }
+ 
+  .filter-group h3 {
+    font-size: 12px;
+    text-transform: none;
+    color: var(--color-ink-soft);
+    margin: 0 0 var(--space-3) 0;
+    font-weight: 600;
+  }
+ 
+  /* Chip-style toggle buttons used for category / size */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+ 
+  .chip {
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+ 
+  .chip:hover { border-color: var(--color-accent); }
+ 
+  .chip.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+ 
+  /* Color swatches — same toggle behavior as chips, shown as circles */
+  .swatch-row { display: flex; gap: var(--space-2); }
+ 
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    outline: 1px solid var(--color-border);
+    outline-offset: 2px;
+  }
+ 
+  .swatch.active {
+    border-color: var(--color-accent);
+  }
+ 
+  .clear-link {
+    background: none;
+    border: none;
+    color: var(--color-danger);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+ 
+  /* ---------- Product grid ---------- */
+  .products {
+    flex: 1; /* takes all remaining horizontal space */
+  }
+ 
+  .products-meta {
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    margin-bottom: var(--space-4);
+  }
+ 
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-4);
+  }
+ 
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+ 
+  .card:hover { border-color: var(--color-accent); }
+ 
+  .card.selected {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+ 
+  .card.hidden { display: none; } /* used when a filter excludes this card */
+ 
+  .card-thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: var(--space-3);
+  }
+ 
+  .card-name {
+    font-size: 14px;
+    margin: 0 0 var(--space-1) 0;
+  }
+ 
+  .card-price {
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    margin: 0;
+  }
+ 
+  /* Checkmark badge that appears in the corner when a card is selected */
+  .check-badge {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+  .card.selected .check-badge { display: flex; }
+ 
+  /* ============================================
+     STICKY SELECTION FOOTER
+     Shows how many cards are selected, and a
+     primary action. Slides up once >0 selected.
+     ============================================ */
+  .selection-bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-ink);
+    color: #fff;
+    padding: var(--space-4) var(--space-6);
+    transform: translateY(100%);
+    transition: transform 0.2s ease;
+  }
+ 
+  .selection-bar.visible { transform: translateY(0); }
+ 
+  .selection-bar button {
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius);
+    border: none;
+    background: var(--color-accent);
+    color: #fff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+ 
+  <header>
+    <h1>Studio Shop</h1>
+    <input type="search" placeholder="Search products…" aria-label="Search products">
+  </header>
+ 
+  <div class="layout">
+ 
+    <!-- ============================================
+         SIDEBAR FILTERS
+         Each chip/swatch has a data-filter-type and
+         data-value pair. Clicking toggles .active and
+         re-runs applyFilters().
+         ============================================ -->
+    <aside class="filters">
+ 
+      <div class="filter-group">
+        <h3>Category</h3>
+        <div class="chip-row" data-filter-type="category">
+          <button class="chip" data-value="tops">Tops</button>
+          <button class="chip" data-value="bottoms">Bottoms</button>
+          <button class="chip" data-value="accessories">Accessories</button>
+        </div>
+      </div>
+ 
+      <div class="filter-group">
+        <h3>Color</h3>
+        <div class="swatch-row" data-filter-type="color">
+          <button class="swatch" data-value="black" style="background:#23241F" aria-label="Black"></button>
+          <button class="swatch" data-value="white" style="background:#F2F0EA" aria-label="White"></button>
+          <button class="swatch" data-value="blue" style="background:#3E5C76" aria-label="Blue"></button>
+          <button class="swatch" data-value="green" style="background:#3F5D46" aria-label="Green"></button>
+        </div>
+      </div>
+ 
+      <div class="filter-group">
+        <h3>Size</h3>
+        <div class="chip-row" data-filter-type="size">
+          <button class="chip" data-value="s">S</button>
+          <button class="chip" data-value="m">M</button>
+          <button class="chip" data-value="l">L</button>
+        </div>
+      </div>
+ 
+      <button class="clear-link" id="clearFilters">Clear all filters</button>
+ 
+    </aside>
+ 
+    <!-- ============================================
+         PRODUCT GRID
+         Each card carries data-category / data-color /
+         data-size so the filter logic can match it.
+         ============================================ -->
+    <section class="products">
+      <p class="products-meta" id="resultsCount">8 products</p>
+ 
+      <div class="grid" id="grid">
+        <!-- Cards are written out by hand here rather than generated,
+             so it's easy to copy one and change its text/data-* values. -->
+ 
+        <div class="card" data-category="tops" data-color="black" data-size="m">
+          <div class="card-thumb" style="background:#23241F">T</div>
+          <p class="card-name">Cotton Tee</p>
+          <p class="card-price">$28</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="tops" data-color="white" data-size="s">
+          <div class="card-thumb" style="background:#B7B2A4">T</div>
+          <p class="card-name">Linen Shirt</p>
+          <p class="card-price">$54</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="tops" data-color="green" data-size="l">
+          <div class="card-thumb" style="background:#3F5D46">T</div>
+          <p class="card-name">Wool Sweater</p>
+          <p class="card-price">$92</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="bottoms" data-color="black" data-size="m">
+          <div class="card-thumb" style="background:#23241F">B</div>
+          <p class="card-name">Tailored Trousers</p>
+          <p class="card-price">$76</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="bottoms" data-color="blue" data-size="l">
+          <div class="card-thumb" style="background:#3E5C76">B</div>
+          <p class="card-name">Denim Jeans</p>
+          <p class="card-price">$64</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="bottoms" data-color="white" data-size="s">
+          <div class="card-thumb" style="background:#B7B2A4">B</div>
+          <p class="card-name">Cotton Shorts</p>
+          <p class="card-price">$38</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="accessories" data-color="black" data-size="s">
+          <div class="card-thumb" style="background:#23241F">A</div>
+          <p class="card-name">Leather Belt</p>
+          <p class="card-price">$40</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+        <div class="card" data-category="accessories" data-color="green" data-size="m">
+          <div class="card-thumb" style="background:#3F5D46">A</div>
+          <p class="card-name">Canvas Tote</p>
+          <p class="card-price">$32</p>
+          <div class="check-badge">✓</div>
+        </div>
+ 
+      </div>
+    </section>
+  </div>
+ 
+  <!-- Sticky bar that reveals itself once at least one card is selected -->
+  <div class="selection-bar" id="selectionBar">
+    <span id="selectionText">0 items selected</span>
+    <button id="continueBtn">Continue</button>
+  </div>
+ 
+<script>
+  // ============================================
+  // STATE
+  // activeFilters keeps track of which chips/swatches
+  // are toggled on, grouped by filter type.
+  // e.g. { category: ['tops'], color: [], size: ['m'] }
+  // ============================================
+  const activeFilters = { category: [], color: [], size: [] };
+ 
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const resultsCount = document.getElementById('resultsCount');
+ 
+  // ----- Filter chip / swatch click handling -----
+  document.querySelectorAll('.chip, .swatch').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const group = btn.closest('[data-filter-type]');
+      const type = group.dataset.filterType;
+      const value = btn.dataset.value;
+ 
+      btn.classList.toggle('active');
+ 
+      if (btn.classList.contains('active')) {
+        activeFilters[type].push(value);
+      } else {
+        activeFilters[type] = activeFilters[type].filter(function (v) { return v !== value; });
+      }
+ 
+      applyFilters();
+    });
+  });
+ 
+  // Shows/hides product cards based on activeFilters.
+  // A card must match at least one selected value in EVERY
+  // filter group that has a selection (empty group = no restriction).
+  function applyFilters() {
+    let visibleCount = 0;
+ 
+    cards.forEach(function (card) {
+      const matchesCategory = activeFilters.category.length === 0 ||
+        activeFilters.category.includes(card.dataset.category);
+      const matchesColor = activeFilters.color.length === 0 ||
+        activeFilters.color.includes(card.dataset.color);
+      const matchesSize = activeFilters.size.length === 0 ||
+        activeFilters.size.includes(card.dataset.size);
+ 
+      const visible = matchesCategory && matchesColor && matchesSize;
+      card.classList.toggle('hidden', !visible);
+      if (visible) visibleCount++;
+    });
+ 
+    resultsCount.textContent = visibleCount + (visibleCount === 1 ? ' product' : ' products');
+  }
+ 
+  // ----- Clear all filters -----
+  document.getElementById('clearFilters').addEventListener('click', function () {
+    document.querySelectorAll('.chip.active, .swatch.active').forEach(function (btn) {
+      btn.classList.remove('active');
+    });
+    activeFilters.category = [];
+    activeFilters.color = [];
+    activeFilters.size = [];
+    applyFilters();
+  });
+ 
+  // ----- Card selection (the main interaction being tested) -----
+  const selectionBar = document.getElementById('selectionBar');
+  const selectionText = document.getElementById('selectionText');
+ 
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      card.classList.toggle('selected');
+      updateSelectionBar();
+    });
+  });
+ 
+  function updateSelectionBar() {
+    const selected = document.querySelectorAll('.card.selected').length;
+    selectionText.textContent = selected + (selected === 1 ? ' item selected' : ' items selected');
+    selectionBar.classList.toggle('visible', selected > 0);
+  }
+ 
+  // "Continue" is a dead end in this prototype — just a placeholder
+  // alert so clicking it feels responsive. Wire this up to a real
+  // next step later.
+  document.getElementById('continueBtn').addEventListener('click', function () {
+    alert('Prototype only — this would move to checkout.');
+  });
+</script>
+ 
+</body>
+</html>
+ 

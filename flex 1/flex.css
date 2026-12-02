@@ -1,0 +1,58 @@
+
+.final{
+     height: 275px;
+                width: 500px;
+                border-style: solid;
+                border-width: 1px;
+                border-color:gray;
+                box-shadow: 0px 0px 5px 0px gray;
+                border-radius: 5px;
+                padding: 10px;
+}
+
+.message{
+    display: flex;
+    flex-direction: row;
+   
+    padding: 10px;
+    align-items: center;
+    
+    
+}
+
+
+
+
+.inbox{
+     
+    font-size: 20px;
+}
+
+
+.img{
+    
+   margin-right: 10px;
+    
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+    
+.sender{
+    
+    font-weight: bold;
+}
+
+.subject{
+    font-size: 15px;
+    color: gray;
+    
+}
+
+
+.time{
+    margin-left: auto;
+    font-size: 12px;
+    color: gray;
+}

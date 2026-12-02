@@ -1,0 +1,19 @@
+    img {
+                width: 100px;
+               vertical-align: middle;
+               object-fit: contain;
+               border-radius: 100px;
+            }
+            input{ 
+                vertical-align: middle;
+                border: none;
+                width: 300px;
+                font-size: large;
+                
+            }
+
+            .button1 {
+                background-color: brown;
+                color: aliceblue;
+                border-radius: 100px;
+            }

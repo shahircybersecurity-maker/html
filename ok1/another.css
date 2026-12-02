@@ -1,0 +1,30 @@
+.email {
+    font-size: 16px;
+    color: #c39898;
+    margin-bottom: 0px;
+}
+
+.by {
+    font-size: 15px;
+    color: #000000;
+    margin-top: 8px;
+}
+
+.button {
+    background-color: #c39898;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: .15s;
+    margin-top: 0px;
+}
+
+.button:hover {
+   padding-left: 30px;
+  padding-right: 30px;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
